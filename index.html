@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ホーム</title>
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="icon.png?v=2">
@@ -12,7 +12,7 @@
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#ffe9f1,#1a1636);--sky2:light-dark(#d9ecff,#2b1f52);--ink:light-dark(#3a2440,#fbf3ff);--mut:light-dark(#86708c,#c9b8d8);--glass:light-dark(#fffffff2,#2a2347f2);--pink:#ff5fa2;--gold:#ffc23d;--cyan:#38c6f4;--ok:#3ccf8e;--line:light-dark(#f3d6e4,#4a3d70)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;touch-action:manipulation;overscroll-behavior:none}
 body{color:var(--ink);font:16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif;overflow:hidden;background:var(--sky);-webkit-user-select:none;user-select:none}
 button,a{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -147,6 +147,9 @@ a{text-decoration:none}
 <div class="modal" id="bonus" hidden role="dialog" aria-label="ログインボーナス"><div class="card"><h3>ログインボーナス</h3><b id="bday">1日目</b><div class="stamps" id="stamps"></div><p id="btext">今日も来てくれたね。</p><button type="button" id="bok">受け取る</button></div></div>
 </main>
 <script>
+// Keep the page fixed: no pinch zoom
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 {
 const $=i=>document.getElementById(i);
 const pad=n=>String(n).padStart(2,"0");
