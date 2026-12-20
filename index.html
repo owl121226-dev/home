@@ -174,14 +174,10 @@ $("sparks").innerHTML=Array.from({length:14},(_,i)=>`<i class="spark" style="lef
 
 function tick(){const d=new Date();$("time").textContent=d.getHours()+":"+pad(d.getMinutes());$("date").textContent=`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`}
 
-function buildLines(){
-  const h=new Date().getHours(),days=get("login",{}).days||1;
-  const greet=h>=5&&h<11?"おはよう。今日も一つずつ、ね。":h<17?"おつかれさま。少し休んでもいいよ。":h<22?"こんばんは。今日はどうだった？":"もう遅いよ。今日はここまでにしよう。";
-  lines=[greet,"ミッション、下のボタンから確認して。","一つずつでいい。急がなくていいから。","困ったら、真ん中のボタンからClaudeに話して。"];
-  if(days>1)lines.push(`${days}日続いてる。……悪くないね。`);
-}
+const WORDS=["気持ちは天気みたいなもの。今どんな空か、まず眺めてみて。", "不安は、大事なことを守ろうとする合図。敵じゃないよ。", "その感情に名前をつけてみて。名前がつくと、少し扱いやすくなる。", "考えは事実じゃなくて、ひとつの見方。ほかの見方もあるかも。", "「絶対うまくいかない」って、本当に絶対？確率で言うと何割？", "最悪の場合を想像したら、そのとき自分がどう対処するかも考えてみて。", "感情は波。高くなっても、いつか必ず引いていく。", "避けたくなったときこそ、小さく一歩だけ近づいてみよう。", "完璧じゃなくていい。まず手をつけるのが一番難しいから。", "今、体のどこに力が入ってる？肩を一回下ろしてみて。", "ゆっくり息を吐こう。吸うより、吐くほうを長めに。", "今ここに意識を戻そう。足の裏の感覚、わかる？", "嫌な気持ちを消そうとしなくていい。押し込めると、かえって大きくなるから。", "自分を責める声が聞こえたら、友だちならどう声をかけるか考えてみて。", "失敗は、やり方を変えるための情報。あなたの価値とは別のもの。", "「やる気が出たらやる」じゃなくて、「やるとやる気が出る」こともある。", "相手がどう思ったかは、聞いてみるまでわからないよ。", "人は思ってるほど、あなたの小さなミスを見ていないよ。", "緊張してるのは、ちゃんと向き合ってる証拠。", "気になることを、紙に一行書き出してみて。頭の外に出すと軽くなる。", "今できることと、今はできないことを分けてみよう。", "5分だけやってみて。続けるかどうかは、そのあと決めればいい。", "昨日の自分と比べてみて。他の人と比べるより、ずっと正確だよ。", "疲れてるときの考えは、いつもより暗く見えやすい。一度休んでから考え直そう。", "感情に気づけた時点で、もう一歩進んでる。", "「〜すべき」を「〜できたらいい」に言いかえてみて。", "不安と一緒にでも、行動はできる。消えるのを待たなくていいよ。", "うまくいったことも数えてみて。小さなことでいいから。", "今日できたことを一つ思い出して。それはちゃんと積み上がってる。", "焦ったら、まず一つだけ選ぼう。全部を一度にやる必要はないから。"];
+function buildLines(){lines=WORDS}
 function say(t){const b=$("bubble");b.textContent=t;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
-function talk(){idx=(idx+1)%lines.length;say(lines[idx]);const c=$("chara");c.classList.remove("hop");void c.offsetWidth;c.classList.add("hop")}
+let deck=[];function talk(){if(!deck.length){deck=lines.map((_,i)=>i);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}if(deck.length>1&&deck[deck.length-1]===idx)deck.unshift(deck.pop())}idx=deck.pop();say(lines[idx]);const c=$("chara");c.classList.remove("hop");void c.offsetWidth;c.classList.add("hop")}
 
 function celebrate(text){
   const fx=$("fx"),cols=["#ff5fa2","#ffc23d","#38c6f4","#3ccf8e","#b07cff"];
@@ -232,7 +228,8 @@ $("file").addEventListener("change",e=>{upload(e.target.files?.[0]);e.target.val
 $("mrows").addEventListener("input",e=>{const el=e.target.closest("input");if(!el)return;const m=mstate();m.items[+el.dataset.i].t=el.value;put("three",m);const n=m.items.filter(x=>x.t&&x.d).length,all=m.items.filter(x=>x.t).length;$("mcount").textContent=all?`${n}/${all}`:""});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();login();buildLines()}});
 setInterval(tick,15000);
-tick();showChara();applyMode();renderThree();login();buildLines();say(get("chara",null)?lines[0]:"左上の時計を押して、私の絵を入れて。");
+tick();showChara();applyMode();renderThree();login();buildLines();if(get("chara",null))talk();else say("左上の時計を押して、私の絵を入れて。");
+setInterval(()=>{if(!document.hidden&&!document.querySelector(".stage.adj"))talk()},20000);
 }
 </script>
 </body>
