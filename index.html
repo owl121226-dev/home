@@ -110,7 +110,9 @@ button.rb{border:0;background:transparent;padding:0}
 .card .moods button.on{border-color:var(--pink);background:light-dark(#ffe3f0,#4a3a7a)}
 .moods .face{font-size:32px;line-height:1.1}
 .orb{height:180px;display:grid;place-items:center}
-.orb i{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,var(--pink));box-shadow:0 0 30px var(--pink);transition:transform 4s ease-in-out}
+.orb i{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,var(--pink));box-shadow:0 0 30px var(--pink);will-change:transform}
+.orb i.go{animation:breath 12s infinite}
+@keyframes breath{0%{transform:scale(1);animation-timing-function:cubic-bezier(.45,0,.55,1)}33.333%{transform:scale(2.6);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{transform:scale(1)}}
 .card button{border:0;border-radius:999px;min-height:46px;padding:0 28px;background:linear-gradient(135deg,var(--pink),#ff9a5a);color:#fff;font-weight:800;box-shadow:0 3px 0 #c93d7c}
 #msg{position:absolute;z-index:6;left:0;right:0;top:46%;text-align:center;font-size:13px;font-weight:700}
 #msg:empty{display:none}
@@ -225,13 +227,12 @@ function showWeek(){const c=get("clears",{}),d=new Date(),off=(d.getDay()+6)%7;l
 const FACES=["😊","😐","😣"],NOTES=["いい感じ。何がよかったか、少し覚えておこう。","ふつうも大事な記録。","しんどいって気づけたね。体のどこが重いか、見てみて。"];
 function showMood(){const m=get("mood",null),f=$("moodface");if(m&&m.day===ymd(new Date()))f.innerHTML=`<i class="face" style="font-style:normal">${FACES[m.v]}</i>`;else f.innerHTML="<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8.5 14.5q3.5 3 7 0M9 9.5h.01M15 9.5h.01\"/></svg>"}
 function openMood(){const m=get("mood",null),t=m&&m.day===ymd(new Date())?m.v:-1;document.querySelectorAll(".moods button").forEach(b=>b.classList.toggle("on",+b.dataset.m===t));$("moodnote").textContent="気づけたら、それで一歩。";$("moodm").hidden=false}
-// Breathing: in 4s, out 6s, 3 rounds
+// Breathing: in 4s, out 8s, smooth loop, 5 rounds
 let bt=[];
-function stopBreath(){bt.forEach(clearTimeout);bt=[];$("orb").style.transform="scale(1)";$("breathm").hidden=true}
-function startBreath(){$("breathm").hidden=false;const o=$("orb"),t=$("btxt");let at=600;
-  for(let k=0;k<3;k++){bt.push(setTimeout(()=>{o.style.transitionDuration="4s";o.style.transform="scale(2.6)";t.textContent="吸って…"},at));at+=4000;
-    bt.push(setTimeout(()=>{o.style.transitionDuration="6s";o.style.transform="scale(1)";t.textContent="ゆっくり吐いて…"},at));at+=6000}
-  bt.push(setTimeout(()=>{t.textContent="おつかれさま。少し落ち着いた？"},at))}
+function stopBreath(){bt.forEach(clearTimeout);bt=[];$("orb").classList.remove("go");$("breathm").hidden=true}
+function startBreath(){$("breathm").hidden=false;const o=$("orb"),t=$("btxt");o.classList.remove("go");void o.offsetWidth;o.classList.add("go");
+  for(let k=0;k<5;k++){bt.push(setTimeout(()=>t.textContent="吸って…",k*12000));bt.push(setTimeout(()=>t.textContent="ゆっくり吐いて…",k*12000+4000))}
+  bt.push(setTimeout(()=>{o.classList.remove("go");t.textContent="おつかれさま。少し落ち着いた？"},60000))}
 document.addEventListener("click",e=>{
   if(e.target.closest("#chara,#bubble")){talk();return}
   const ck=e.target.closest(".ck");if(ck){const m=mstate(),x=m.items[+ck.dataset.i];if(!x.t)return;x.d=!x.d;put("three",m);renderThree();recordClears(m);
