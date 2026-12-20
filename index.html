@@ -178,6 +178,7 @@ function applyMode(){const m="full",src=get("chara",null),bg=$("bgimg"),st=docum
   st.style.setProperty("--mk",src&&m==="blend"?"radial-gradient(ellipse 60% 62% at 50% 46%,#000 62%,transparent 100%)":"linear-gradient(#000 88%,transparent)")}
 // Today's three: typed here, checks reset each day
 // Today's three: names come from today.json (written by Claude from the GTD board); ticks are kept on this iPhone
+const RELAY="https://script.google.com/macros/s/AKfycby68UGRGEIbSCevwhVVWlC4Xjf4MHsTeBtgmtwNmrJfD-5nrGxseeFvGC7R4mgiUv7O/exec";
 let remote={day:"",items:[],weekDone:null};
 function mstate(){const t=ymd(new Date()),m=get("three",null),names=remote.day===t?remote.items.slice(0,3):[];
   const old=m&&m.day===t?m.items:[];return{day:t,items:[0,1,2].map(i=>{const n=names[i]||"";const o=old.find(x=>x.t===n&&n);return{t:n,d:!!(o&&o.d)}})}}
@@ -185,7 +186,7 @@ function renderThree(){const m=mstate();put("three",m);const n=m.items.filter(x=
   $("mrows").innerHTML="";m.items.forEach((x,i)=>{const row=document.createElement("div");row.className="mrow"+(x.d?" d":"");
     row.innerHTML=`<button type="button" class="ck" data-i="${i}" aria-label="${x.d?"済み":"未完了"}"${x.t?"":" disabled"}><i>${x.d?"✓":""}</i></button><span class="mt"></span>`;
     row.querySelector(".mt").textContent=x.t;$("mrows").appendChild(row)})}
-async function loadToday(show){try{const res=await fetch("today.json?t="+Date.now(),{cache:"no-store"});if(!res.ok)throw 0;const j=await res.json();
+async function loadToday(show){try{const res=await fetch(RELAY+"?t="+Date.now());if(!res.ok)throw 0;const j=await res.json();if(j.error)throw 0;
     remote={day:String(j.day||""),items:Array.isArray(j.items)?j.items.map(String):[],weekDone:Number.isFinite(j.weekDone)&&j.weekStart===weekStart()?j.weekDone:null}}catch{}
   renderThree();showWeek();if(show){const m=mstate(),names=m.items.filter(x=>x.t).map(x=>"・"+x.t);say(`今週のクリアは${$("wk").textContent}個。\n`+(names.length?"今日は "+m.items.filter(x=>x.t).map(x=>x.t).join("、"):"今日のタスクはまだ入ってないよ。"))}}
 function weekStart(){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)}
