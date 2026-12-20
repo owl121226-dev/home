@@ -81,7 +81,9 @@ button.rb{border:0;background:transparent;padding:0}
 .mrow.d .ck i{background:var(--ok);border-color:var(--ok)}
 .mrow input{flex:1;border:0;background:transparent;font:700 15px "M PLUS Rounded 1c",sans-serif;color:var(--ink);padding:6px 0;outline:none;-webkit-user-select:text;user-select:text}
 .mrow.d input{color:var(--mut);text-decoration:line-through}
-.mrow input::placeholder{color:var(--mut);font-weight:500}
+.mrow .mt{flex:1;font:700 15px "M PLUS Rounded 1c",sans-serif;padding:6px 0;min-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow.d .mt{color:var(--mut);text-decoration:line-through}
+.login{cursor:pointer;border:2px solid #fff;padding:0;text-align:left;font:inherit;color:inherit}
 .mission{display:flex;align-items:center;gap:8px;width:100%;max-width:440px;background:var(--glass);border:2px solid #fff;border-radius:16px;padding:8px 10px;box-shadow:0 3px 12px #0003;font-size:14px;font-weight:700}
 .mission b{flex:none;font-size:11px;font-weight:800;color:#fff;background:var(--pink);border-radius:8px;padding:2px 7px}
 .mission i{margin-left:auto;font-style:normal;color:var(--pink);font-weight:800}
@@ -128,7 +130,7 @@ button.rb{border:0;background:transparent;padding:0}
 
 <div class="hud">
 <button type="button" class="player" id="pick" aria-label="時刻と日付（押すとキャラの画像を変える）"><b id="time">--:--</b><small id="date"></small></button>
-<div class="login" aria-label="今週のクリア数"><h2>今週のクリア</h2><p><b id="wk">0</b> 個</p></div>
+<button type="button" class="login" id="wkbtn" aria-label="今週のクリア数（押すと読み込み直す）"><h2>今週のクリア</h2><p><b id="wk">0</b> 個</p></button>
 </div>
 
 <button type="button" class="chara" id="chara" aria-label="キャラクター（押すとセリフが変わる）"></button>
@@ -175,10 +177,18 @@ function applyMode(){const m="full",src=get("chara",null),bg=$("bgimg"),st=docum
   st.dataset.mode=src?m:"cut";bg.hidden=!src||m==="cut";bg.classList.toggle("full",m==="full");if(src)bg.style.setProperty("--img",`url("${src}")`);setPy(get("charaY",50));
   st.style.setProperty("--mk",src&&m==="blend"?"radial-gradient(ellipse 60% 62% at 50% 46%,#000 62%,transparent 100%)":"linear-gradient(#000 88%,transparent)")}
 // Today's three: typed here, checks reset each day
-function mstate(){const t=ymd(new Date()),m=get("three",null);return m&&m.day===t?m:{day:t,items:(m?.items||["","",""]).map(x=>({t:x.t||"",d:false}))}}
+// Today's three: names come from today.json (written by Claude from the GTD board); ticks are kept on this iPhone
+let remote={day:"",items:[],weekDone:null};
+function mstate(){const t=ymd(new Date()),m=get("three",null),names=remote.day===t?remote.items.slice(0,3):[];
+  const old=m&&m.day===t?m.items:[];return{day:t,items:[0,1,2].map(i=>{const n=names[i]||"";const o=old.find(x=>x.t===n&&n);return{t:n,d:!!(o&&o.d)}})}}
 function renderThree(){const m=mstate();put("three",m);const n=m.items.filter(x=>x.t&&x.d).length,all=m.items.filter(x=>x.t).length;$("mcount").textContent=all?`${n}/${all}`:"";
-  $("mrows").innerHTML=m.items.map((x,i)=>`<div class="mrow${x.d?" d":""}"><button type="button" class="ck" data-i="${i}" aria-label="${x.d?"済み":"未完了"}"><i>${x.d?"✓":""}</i></button><input data-i="${i}" maxlength="40" placeholder="${["1つ目","2つ目","3つ目"][i]}を入力" aria-label="今日の${i+1}つ目"></div>`).join("");
-  document.querySelectorAll(".mrow input").forEach((el,i)=>el.value=m.items[i].t)}
+  $("mrows").innerHTML="";m.items.forEach((x,i)=>{const row=document.createElement("div");row.className="mrow"+(x.d?" d":"");
+    row.innerHTML=`<button type="button" class="ck" data-i="${i}" aria-label="${x.d?"済み":"未完了"}"${x.t?"":" disabled"}><i>${x.d?"✓":""}</i></button><span class="mt"></span>`;
+    row.querySelector(".mt").textContent=x.t;$("mrows").appendChild(row)})}
+async function loadToday(show){try{const res=await fetch("today.json?t="+Date.now(),{cache:"no-store"});if(!res.ok)throw 0;const j=await res.json();
+    remote={day:String(j.day||""),items:Array.isArray(j.items)?j.items.map(String):[],weekDone:Number.isFinite(j.weekDone)&&j.weekStart===weekStart()?j.weekDone:null}}catch{}
+  renderThree();showWeek();if(show){const m=mstate(),names=m.items.filter(x=>x.t).map(x=>"・"+x.t);say(`今週のクリアは${$("wk").textContent}個。\n`+(names.length?"今日は "+m.items.filter(x=>x.t).map(x=>x.t).join("、"):"今日のタスクはまだ入ってないよ。"))}}
+function weekStart(){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)}
 
 
 $("sparks").innerHTML=Array.from({length:14},(_,i)=>`<i class="spark" style="left:${(i*37)%100}%;top:${(i*53)%70+8}%;animation-delay:${((i*0.41)%3.2).toFixed(2)}s"></i>`).join("");
@@ -220,7 +230,7 @@ function startAdjust(){document.querySelector(".stage").classList.add("adj");$("
 // Weekly clears: count of checked items per day, summed Mon-Sun
 function recordClears(m){const c=get("clears",{});c[m.day]=m.items.filter(x=>x.t&&x.d).length;
   const keep=Object.keys(c).sort().slice(-60),o={};keep.forEach(k=>o[k]=c[k]);put("clears",o);showWeek()}
-function showWeek(){const c=get("clears",{}),d=new Date(),off=(d.getDay()+6)%7;let n=0;
+function showWeek(){if(remote.weekDone!=null){$("wk").textContent=remote.weekDone;return}const c=get("clears",{}),d=new Date(),off=(d.getDay()+6)%7;let n=0;
   for(let i=0;i<=off;i++){const x=new Date(d);x.setDate(d.getDate()-i);n+=c[ymd(x)]||0}$("wk").textContent=n}
 // Mood memo
 const FACES=["😊","😐","😣"],NOTES=["いい感じ。何がよかったか、少し覚えておこう。","ふつうも大事な記録。","しんどいって気づけたね。体のどこが重いか、見てみて。"];
@@ -242,6 +252,7 @@ document.addEventListener("click",e=>{
 
   if(e.target.closest("#pick")){$("file").click();return}
   if(e.target.closest("#adjok")){document.querySelector(".stage").classList.remove("adj");$("adjbar").hidden=true;say("……似合ってる？");return}
+  if(e.target.closest("#wkbtn")){loadToday(true);return}
   if(e.target.closest("#moodbtn")){openMood();return}
   const mb=e.target.closest(".moods button");if(mb){const v=+mb.dataset.m;put("mood",{day:ymd(new Date()),v});document.querySelectorAll(".moods button").forEach(b=>b.classList.toggle("on",b===mb));$("moodnote").textContent=NOTES[v];showMood();return}
   if(e.target.closest("#breathbtn")){startBreath();return}
@@ -249,10 +260,9 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#moodm [data-close]")||e.target.id==="moodm"){$("moodm").hidden=true;return}
 });
 $("file").addEventListener("change",e=>{upload(e.target.files?.[0]);e.target.value=""});
-$("mrows").addEventListener("input",e=>{const el=e.target.closest("input");if(!el)return;const m=mstate();m.items[+el.dataset.i].t=el.value;put("three",m);const n=m.items.filter(x=>x.t&&x.d).length,all=m.items.filter(x=>x.t).length;$("mcount").textContent=all?`${n}/${all}`:""});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();showWeek();showMood();renderThree()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();showMood();loadToday(false)}});
 setInterval(tick,15000);
-tick();showChara();applyMode();renderThree();showWeek();showMood();buildLines();if(get("chara",null))talk();else say("左上の時計を押して、私の絵を入れて。");
+tick();showChara();applyMode();renderThree();showWeek();showMood();loadToday(false);buildLines();if(get("chara",null))talk();else say("左上の時計を押して、私の絵を入れて。");
 setInterval(()=>{if(!document.hidden&&!document.querySelector(".stage.adj")&&$("breathm").hidden)talk()},20000);
 }
 </script>
