@@ -49,7 +49,9 @@ a{text-decoration:none}
 
 .side{position:absolute;z-index:3;top:calc(90px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px}
 .side.l{left:4px}.side.r{right:4px}
+button.rb{border:0;background:transparent;padding:0}
 .rb{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:78px}
+.rb span .face{font-size:30px;line-height:1}
 .rb span{width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,light-dark(#ffe3f0,#4a3a7a) 70%);border:3px solid #fff;display:grid;place-items:center;box-shadow:0 3px 10px #0003,inset 0 -3px 0 light-dark(#f6c2da,#2d2356);color:var(--pink)}
 .rb svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rb small{white-space:nowrap;font-size:12px;font-weight:800;line-height:1.2;text-shadow:0 0 4px var(--sky),0 0 4px var(--sky)}
@@ -103,6 +105,12 @@ a{text-decoration:none}
 .stamps i{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font:800 11px Outfit,sans-serif;font-style:normal;color:var(--mut)}
 .stamps i.on{border:0;background:linear-gradient(135deg,var(--gold),var(--pink));color:#fff}
 .card p{margin:0 0 12px;font-size:14px;font-weight:700}
+.moods{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.card .moods button{box-shadow:none;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px;border:2px solid var(--line);border-radius:16px;background:transparent;color:var(--ink);font-weight:800;font-size:13px;padding:6px 0}
+.card .moods button.on{border-color:var(--pink);background:light-dark(#ffe3f0,#4a3a7a)}
+.moods .face{font-size:32px;line-height:1.1}
+.orb{height:180px;display:grid;place-items:center}
+.orb i{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,var(--pink));box-shadow:0 0 30px var(--pink);transition:transform 4s ease-in-out}
 .card button{border:0;border-radius:999px;min-height:46px;padding:0 28px;background:linear-gradient(135deg,var(--pink),#ff9a5a);color:#fff;font-weight:800;box-shadow:0 3px 0 #c93d7c}
 #msg{position:absolute;z-index:6;left:0;right:0;top:46%;text-align:center;font-size:13px;font-weight:700}
 #msg:empty{display:none}
@@ -119,17 +127,18 @@ a{text-decoration:none}
 
 <div class="hud">
 <button type="button" class="player" id="pick" aria-label="時刻と日付（押すとキャラの画像を変える）"><b id="time">--:--</b><small id="date"></small></button>
-<div class="login"><h2>ログイン</h2><p><b id="days">1</b> 日連続</p></div>
+<div class="login" aria-label="今週のクリア数"><h2>今週のクリア</h2><p><b id="wk">0</b> 個</p></div>
 </div>
 
 <button type="button" class="chara" id="chara" aria-label="キャラクター（押すとセリフが変わる）"></button>
 
-<nav class="side l" aria-label="ページ">
-<a class="rb" href="https://claude.ai/artifact/WAjjDL9jWBuRfER7DUTGu1"><span><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></span><small>GTD</small></a>
-<a class="rb" href="https://claude.ai/artifact/DKoGdDZH8eNACHzqrwYck4"><span><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><small>進み具合</small></a>
-<a class="rb" href="https://claude.ai/artifacts"><span><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><small>一覧</small></a>
+<nav class="side l" aria-label="こころ">
+<a class="rb" href="https://claude.ai/artifact/DKoGdDZH8eNACHzqrwYck4"><span><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><small>UP</small></a>
+<button type="button" class="rb" id="moodbtn" aria-label="気分メモ"><span id="moodface"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5q3.5 3 7 0M9 9.5h.01M15 9.5h.01"/></svg></span><small>気分メモ</small></button>
+<button type="button" class="rb" id="breathbtn" aria-label="深呼吸"><span><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h8"/></svg></span><small>深呼吸</small></button>
 </nav>
-<nav class="side r" aria-label="ほかのアプリ">
+<nav class="side r" aria-label="ほかのページとアプリ">
+<a class="rb" href="https://claude.ai/artifact/WAjjDL9jWBuRfER7DUTGu1"><span><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></span><small>GTD</small></a>
 <a class="rb" href="https://claude.ai/duet"><span><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></span><small>Duet</small></a>
 <a class="rb" href="https://notebooklm.google.com/"><span><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h4"/></svg></span><small>NotebookLM</small></a>
 </nav>
@@ -144,7 +153,8 @@ a{text-decoration:none}
 </div>
 
 <div class="fx" id="fx" aria-hidden="true"></div>
-<div class="modal" id="bonus" hidden role="dialog" aria-label="ログインボーナス"><div class="card"><h3>ログインボーナス</h3><b id="bday">1日目</b><div class="stamps" id="stamps"></div><p id="btext">今日も来てくれたね。</p><button type="button" id="bok">受け取る</button></div></div>
+<div class="modal" id="moodm" hidden role="dialog" aria-label="気分メモ"><div class="card"><h3>いまの気分は？</h3><div class="moods"><button type="button" data-m="0"><span class="face">😊</span>よい</button><button type="button" data-m="1"><span class="face">😐</span>ふつう</button><button type="button" data-m="2"><span class="face">😣</span>しんどい</button></div><p id="moodnote">気づけたら、それで一歩。</p><button type="button" class="close" data-close>閉じる</button></div></div>
+<div class="modal" id="breathm" hidden role="dialog" aria-label="深呼吸"><div class="card"><h3>深呼吸</h3><div class="orb"><i id="orb"></i></div><p id="btxt" aria-live="polite">準備…</p><button type="button" class="close" data-close>やめる</button></div></div>
 </main>
 <script>
 // Keep the page fixed: no pinch zoom
@@ -206,30 +216,41 @@ function startAdjust(){document.querySelector(".stage").classList.add("adj");$("
  bg.addEventListener("pointerdown",e=>{if(!document.querySelector(".stage.adj"))return;on=true;bg.setPointerCapture(e.pointerId);y0=e.clientY;p0=get("charaY",50)});
  bg.addEventListener("pointermove",e=>{if(!on)return;const r=bg.getBoundingClientRect(),ratio=get("charaR",1),free=r.height-r.width*ratio;if(Math.abs(free)<4)return;const p=Math.min(100,Math.max(0,p0+(e.clientY-y0)/free*100));setPy(p);bg.dataset.y=p});
  bg.addEventListener("pointerup",()=>{if(!on)return;on=false;if(bg.dataset.y)put("charaY",+bg.dataset.y)});}
-// Login bonus once a day
-function login(){const t=ymd(new Date()),d=get("login",{});if(d.last===t){$("days").textContent=d.days||1;return}
-  const cont=d.last&&dayNo(t)-dayNo(d.last)===1,days=cont?(d.days|0)+1:1,total=(d.total|0)+1;
-  put("login",{last:t,days,total});$("days").textContent=days;
-  const k=((days-1)%7)+1;$("bday").textContent=`${days}日目`;
-  $("stamps").innerHTML=Array.from({length:7},(_,i)=>`<i class="${i<k?"on":""}">${i+1}</i>`).join("");
-  $("btext").textContent=days>1?`${days}日続けて来てくれた。……ありがと。`:(total>1?"おかえり。また今日から、一緒にね。":"はじめまして。これから毎日、ここで待ってる。");
-  $("bonus").hidden=false}
-
+// Weekly clears: count of checked items per day, summed Mon-Sun
+function recordClears(m){const c=get("clears",{});c[m.day]=m.items.filter(x=>x.t&&x.d).length;
+  const keep=Object.keys(c).sort().slice(-60),o={};keep.forEach(k=>o[k]=c[k]);put("clears",o);showWeek()}
+function showWeek(){const c=get("clears",{}),d=new Date(),off=(d.getDay()+6)%7;let n=0;
+  for(let i=0;i<=off;i++){const x=new Date(d);x.setDate(d.getDate()-i);n+=c[ymd(x)]||0}$("wk").textContent=n}
+// Mood memo
+const FACES=["😊","😐","😣"],NOTES=["いい感じ。何がよかったか、少し覚えておこう。","ふつうも大事な記録。","しんどいって気づけたね。体のどこが重いか、見てみて。"];
+function showMood(){const m=get("mood",null),f=$("moodface");if(m&&m.day===ymd(new Date()))f.innerHTML=`<i class="face" style="font-style:normal">${FACES[m.v]}</i>`;else f.innerHTML="<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8.5 14.5q3.5 3 7 0M9 9.5h.01M15 9.5h.01\"/></svg>"}
+function openMood(){const m=get("mood",null),t=m&&m.day===ymd(new Date())?m.v:-1;document.querySelectorAll(".moods button").forEach(b=>b.classList.toggle("on",+b.dataset.m===t));$("moodnote").textContent="気づけたら、それで一歩。";$("moodm").hidden=false}
+// Breathing: in 4s, out 6s, 3 rounds
+let bt=[];
+function stopBreath(){bt.forEach(clearTimeout);bt=[];$("orb").style.transform="scale(1)";$("breathm").hidden=true}
+function startBreath(){$("breathm").hidden=false;const o=$("orb"),t=$("btxt");let at=600;
+  for(let k=0;k<3;k++){bt.push(setTimeout(()=>{o.style.transitionDuration="4s";o.style.transform="scale(2.6)";t.textContent="吸って…"},at));at+=4000;
+    bt.push(setTimeout(()=>{o.style.transitionDuration="6s";o.style.transform="scale(1)";t.textContent="ゆっくり吐いて…"},at));at+=6000}
+  bt.push(setTimeout(()=>{t.textContent="おつかれさま。少し落ち着いた？"},at))}
 document.addEventListener("click",e=>{
   if(e.target.closest("#chara,#bubble")){talk();return}
-  const ck=e.target.closest(".ck");if(ck){const m=mstate(),x=m.items[+ck.dataset.i];if(!x.t)return;x.d=!x.d;put("three",m);renderThree();
+  const ck=e.target.closest(".ck");if(ck){const m=mstate(),x=m.items[+ck.dataset.i];if(!x.t)return;x.d=!x.d;put("three",m);renderThree();recordClears(m);
     if(x.d){const left=m.items.filter(v=>v.t&&!v.d).length;celebrate(left?"+EXP":"ALL CLEAR!");say(left?`よし。あと${left}つ。`:"今日の3つ、全部クリア。よくやったと思う。")}return}
 
   if(e.target.closest("#pick")){$("file").click();return}
   if(e.target.closest("#adjok")){document.querySelector(".stage").classList.remove("adj");$("adjbar").hidden=true;say("……似合ってる？");return}
-  if(e.target.closest("#bok")){$("bonus").hidden=true;celebrate("LOGIN BONUS");buildLines();return}
+  if(e.target.closest("#moodbtn")){openMood();return}
+  const mb=e.target.closest(".moods button");if(mb){const v=+mb.dataset.m;put("mood",{day:ymd(new Date()),v});document.querySelectorAll(".moods button").forEach(b=>b.classList.toggle("on",b===mb));$("moodnote").textContent=NOTES[v];showMood();return}
+  if(e.target.closest("#breathbtn")){startBreath();return}
+  if(e.target.closest("#breathm [data-close]")){stopBreath();return}
+  if(e.target.closest("#moodm [data-close]")||e.target.id==="moodm"){$("moodm").hidden=true;return}
 });
 $("file").addEventListener("change",e=>{upload(e.target.files?.[0]);e.target.value=""});
 $("mrows").addEventListener("input",e=>{const el=e.target.closest("input");if(!el)return;const m=mstate();m.items[+el.dataset.i].t=el.value;put("three",m);const n=m.items.filter(x=>x.t&&x.d).length,all=m.items.filter(x=>x.t).length;$("mcount").textContent=all?`${n}/${all}`:""});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();login();buildLines()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();showWeek();showMood();renderThree()}});
 setInterval(tick,15000);
-tick();showChara();applyMode();renderThree();login();buildLines();if(get("chara",null))talk();else say("左上の時計を押して、私の絵を入れて。");
-setInterval(()=>{if(!document.hidden&&!document.querySelector(".stage.adj"))talk()},20000);
+tick();showChara();applyMode();renderThree();showWeek();showMood();buildLines();if(get("chara",null))talk();else say("左上の時計を押して、私の絵を入れて。");
+setInterval(()=>{if(!document.hidden&&!document.querySelector(".stage.adj")&&$("breathm").hidden)talk()},20000);
 }
 </script>
 </body>
