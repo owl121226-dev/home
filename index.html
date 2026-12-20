@@ -41,10 +41,9 @@ a{text-decoration:none}
 @keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.01)}}
 .chara.hop img,.chara.hop svg{animation:hop .45s ease-out}
 @keyframes hop{30%{transform:translateY(-18px) scale(1.03)}100%{transform:translateY(0)}}
-.bubble{position:absolute;z-index:4;left:50%;top:var(--by,calc(132px + env(safe-area-inset-top)));transform:translateX(-50%);width:min(72%,300px);touch-action:none;cursor:grab;background:var(--glass);border:2px solid #fff;border-radius:18px;padding:8px 14px;font-size:15px;font-weight:700;line-height:1.5;box-shadow:0 4px 16px #0003;text-align:center}
-.bubble.drag{opacity:.85;cursor:grabbing}
+.bubble{width:100%;max-width:460px;min-height:56px;margin-bottom:4px;border:2px solid #fff;background:var(--glass);border-radius:16px;padding:8px 14px;font-size:15px;font-weight:700;line-height:1.5;box-shadow:0 4px 16px #0003;text-align:left;cursor:pointer}
 .bubble.pop{animation:pop .3s ease-out}
-@keyframes pop{0%{transform:translateX(-50%) scale(.85)}100%{transform:translateX(-50%) scale(1)}}
+@keyframes pop{0%{transform:scale(.94)}100%{transform:scale(1)}}
 
 .side{position:absolute;z-index:3;top:calc(196px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px}
 .side.l{left:4px}.side.r{right:4px}
@@ -118,7 +117,6 @@ a{text-decoration:none}
 </div>
 
 <button type="button" class="chara" id="chara" aria-label="キャラクター（押すとセリフが変わる）"></button>
-<div class="bubble" id="bubble" aria-live="polite">…</div>
 
 <nav class="side l" aria-label="ページ">
 <a class="rb" href="https://claude.ai/artifact/WAjjDL9jWBuRfER7DUTGu1"><span><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></span><small>GTD</small></a>
@@ -133,6 +131,7 @@ a{text-decoration:none}
 <div id="msg"></div>
 
 <div class="bottom">
+<div class="bubble" id="bubble" role="button" tabindex="0" aria-live="polite">…</div>
 <section class="mpanel" aria-label="今日の3つ"><header><span>今日の3つ</span><span id="mcount"></span><a href="https://claude.ai/artifact/1p1fG3mwc1YvaYGzXAvakR">ミッション詳細</a></header><div id="mrows"></div></section>
 <div style="display:flex;gap:8px;width:100%;justify-content:center"><a class="big" href="claude://" style="width:auto;flex:1;max-width:220px">Claude<small>そのまま開く（試し）</small></a><a class="big" href="https://claude.ai/new" style="width:auto;flex:1;max-width:220px">新規<small>新しいチャット</small></a></div>
 </div>
@@ -154,14 +153,6 @@ let lines=[],idx=0;
 function applyMode(){const m="full",src=get("chara",null),bg=$("bgimg"),st=document.querySelector(".stage");
   st.dataset.mode=src?m:"cut";bg.hidden=!src||m==="cut";bg.classList.toggle("full",m==="full");if(src)bg.style.backgroundImage=`url("${src}")`;
   st.style.setProperty("--mk",src&&m==="blend"?"radial-gradient(ellipse 60% 62% at 50% 46%,#000 62%,transparent 100%)":"linear-gradient(#000 88%,transparent)")}
-// Bubble: drag to place, saved per image
-function placeBubble(){const p=get("bubblePos",null),b=$("bubble");if(p)b.style.setProperty("--by",p.y+"%");else b.style.removeProperty("--by")}
-{const b=$("bubble");let sx,sy,ox,oy,moved=false,on=false;
- b.addEventListener("pointerdown",e=>{on=true;moved=false;b.setPointerCapture(e.pointerId);const r=b.getBoundingClientRect(),st=document.querySelector(".stage").getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left+r.width/2-st.left;oy=r.top-st.top});
- b.addEventListener("pointermove",e=>{if(!on)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;b.classList.add("drag");
-   const st=document.querySelector(".stage").getBoundingClientRect(),x=Math.min(85,Math.max(15,(ox+dx)/st.width*100)),y=Math.min(70,Math.max(8,(oy+dy)/st.height*100));
-   b.style.setProperty("--by",y+"%");b.dataset.y=y});
- b.addEventListener("pointerup",()=>{on=false;b.classList.remove("drag");if(moved){put("bubblePos",{y:+b.dataset.y});placeBubble()}else talk()});}
 // Today's three: typed here, checks reset each day
 function mstate(){const t=ymd(new Date()),m=get("three",null);return m&&m.day===t?m:{day:t,items:(m?.items||["","",""]).map(x=>({t:x.t||"",d:false}))}}
 function renderThree(){const m=mstate();put("three",m);const n=m.items.filter(x=>x.t&&x.d).length,all=m.items.filter(x=>x.t).length;$("mcount").textContent=all?`${n}/${all}`:"";
@@ -197,7 +188,7 @@ function shrink(file){return new Promise((ok,ng)=>{const url=URL.createObjectURL
     if(d.length>3000000){const c2=document.createElement("canvas");c2.width=Math.round(cv.width*.7);c2.height=Math.round(cv.height*.7);c2.getContext("2d").drawImage(cv,0,0,c2.width,c2.height);d=c2.toDataURL("image/png");if(d.length>3000000)d=c2.toDataURL("image/jpeg",.85)}ok(d)};
   img.onerror=()=>{URL.revokeObjectURL(url);ng()};img.src=url})}
 async function upload(f){if(!f)return;$("msg").textContent="画像を保存しています…";
-  try{const d=await shrink(f);if(!put("chara",d))throw 0;put("bubblePos",null);showChara();applyMode();placeBubble();$("msg").textContent="";say("……似合ってる？吹き出しは指で動かせるよ。")}
+  try{const d=await shrink(f);if(!put("chara",d))throw 0;showChara();applyMode();$("msg").textContent="";say("……似合ってる？")}
   catch{$("msg").textContent="画像を保存できませんでした。別の画像で試してください"}}
 
 // Login bonus once a day
@@ -210,7 +201,7 @@ function login(){const t=ymd(new Date()),d=get("login",{});if(d.last===t){$("day
   $("bonus").hidden=false}
 
 document.addEventListener("click",e=>{
-  if(e.target.closest("#chara")){talk();return}
+  if(e.target.closest("#chara,#bubble")){talk();return}
   const ck=e.target.closest(".ck");if(ck){const m=mstate(),x=m.items[+ck.dataset.i];if(!x.t)return;x.d=!x.d;put("three",m);renderThree();
     if(x.d){const left=m.items.filter(v=>v.t&&!v.d).length;celebrate(left?"+EXP":"ALL CLEAR!");say(left?`よし。あと${left}つ。`:"今日の3つ、全部クリア。よくやったと思う。")}return}
 
@@ -221,7 +212,7 @@ $("file").addEventListener("change",e=>{upload(e.target.files?.[0]);e.target.val
 $("mrows").addEventListener("input",e=>{const el=e.target.closest("input");if(!el)return;const m=mstate();m.items[+el.dataset.i].t=el.value;put("three",m);const n=m.items.filter(x=>x.t&&x.d).length,all=m.items.filter(x=>x.t).length;$("mcount").textContent=all?`${n}/${all}`:""});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();login();buildLines()}});
 setInterval(tick,15000);
-tick();showChara();applyMode();placeBubble();renderThree();login();buildLines();say(get("chara",null)?lines[0]:"左上の画像ボタンから、私の絵を入れて。");
+tick();showChara();applyMode();renderThree();login();buildLines();say(get("chara",null)?lines[0]:"左上の画像ボタンから、私の絵を入れて。");
 }
 </script>
 </body>
