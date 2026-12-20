@@ -234,7 +234,7 @@ function showWeek(){if(remote.weekDone!=null){$("wk").textContent=remote.weekDon
   for(let i=0;i<=off;i++){const x=new Date(d);x.setDate(d.getDate()-i);n+=c[ymd(x)]||0}$("wk").textContent=n}
 // Mood memo
 const FACES=["😊","😐","😣"],NOTES=["いい感じ。何がよかったか、少し覚えておこう。","ふつうも大事な記録。","しんどいって気づけたね。体のどこが重いか、見てみて。"];
-function showMood(){const m=get("mood",null),f=$("moodface");if(m&&m.day===ymd(new Date()))f.innerHTML=`<i class="face" style="font-style:normal">${FACES[m.v]}</i>`;else f.innerHTML="<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8.5 14.5q3.5 3 7 0M9 9.5h.01M15 9.5h.01\"/></svg>"}
+function showMood(){}
 function openMood(){const m=get("mood",null),t=m&&m.day===ymd(new Date())?m.v:-1;document.querySelectorAll(".moods button").forEach(b=>b.classList.toggle("on",+b.dataset.m===t));$("moodnote").textContent="気づけたら、それで一歩。";$("moodm").hidden=false}
 // Breathing: in 4s, out 8s, 5 rounds. Drawn every frame so it grows and shrinks smoothly
 let raf=0;
