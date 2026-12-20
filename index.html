@@ -41,19 +41,17 @@ a{text-decoration:none}
 @keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.01)}}
 .chara.hop img,.chara.hop svg{animation:hop .45s ease-out}
 @keyframes hop{30%{transform:translateY(-18px) scale(1.03)}100%{transform:translateY(0)}}
-.bubble{position:absolute;z-index:4;left:var(--bx,50%);top:var(--by,calc(132px + env(safe-area-inset-top)));transform:translateX(-50%);width:min(72%,300px);touch-action:none;cursor:grab;background:var(--glass);border:2px solid #fff;border-radius:18px;padding:8px 14px;font-size:15px;font-weight:700;line-height:1.5;box-shadow:0 4px 16px #0003;text-align:center}
+.bubble{position:absolute;z-index:4;left:50%;top:var(--by,calc(132px + env(safe-area-inset-top)));transform:translateX(-50%);width:min(72%,300px);touch-action:none;cursor:grab;background:var(--glass);border:2px solid #fff;border-radius:18px;padding:8px 14px;font-size:15px;font-weight:700;line-height:1.5;box-shadow:0 4px 16px #0003;text-align:center}
 .bubble.drag{opacity:.85;cursor:grabbing}
-.bubble.dn::after{bottom:auto;top:-10px;border-top:0;border-bottom:9px solid #fff}
-.bubble::after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
 .bubble.pop{animation:pop .3s ease-out}
 @keyframes pop{0%{transform:translateX(-50%) scale(.85)}100%{transform:translateX(-50%) scale(1)}}
 
 .side{position:absolute;z-index:3;top:calc(196px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px}
 .side.l{left:4px}.side.r{right:4px}
-.rb{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:78px}
-.rb span{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,light-dark(#ffe3f0,#4a3a7a) 70%);border:3px solid #fff;display:grid;place-items:center;box-shadow:0 3px 10px #0003,inset 0 -3px 0 light-dark(#f6c2da,#2d2356);color:var(--pink)}
-.rb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.rb small{white-space:nowrap;font-size:11px;font-weight:800;line-height:1.2;text-shadow:0 0 4px var(--sky),0 0 4px var(--sky)}
+.rb{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:96px}
+.rb span{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,light-dark(#ffe3f0,#4a3a7a) 70%);border:3px solid #fff;display:grid;place-items:center;box-shadow:0 3px 10px #0003,inset 0 -3px 0 light-dark(#f6c2da,#2d2356);color:var(--pink)}
+.rb svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rb small{white-space:nowrap;font-size:13px;font-weight:800;line-height:1.2;text-shadow:0 0 4px var(--sky),0 0 4px var(--sky)}
 .rb:active span{transform:scale(.92)}
 
 .bottom{position:absolute;z-index:4;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -100,7 +98,7 @@ a{text-decoration:none}
 .card button{border:0;border-radius:999px;min-height:46px;padding:0 28px;background:linear-gradient(135deg,var(--pink),#ff9a5a);color:#fff;font-weight:800;box-shadow:0 3px 0 #c93d7c}
 #msg{position:absolute;z-index:6;left:0;right:0;top:46%;text-align:center;font-size:13px;font-weight:700}
 #msg:empty{display:none}
-@media (max-height:720px){.side{gap:2px;top:calc(178px + env(safe-area-inset-top))}.rb span{width:42px;height:42px}.rb svg{width:21px;height:21px}.mrow input{padding:3px 0}.ck{height:32px}.big{min-height:52px;font-size:21px}}
+@media (max-height:760px){.side{gap:2px;top:calc(176px + env(safe-area-inset-top))}.rb span{width:62px;height:62px}.rb svg{width:30px;height:30px}.rb small{font-size:12px}.mrow input{padding:3px 0}.ck{height:32px}.big{min-height:52px;font-size:21px}}
 </style>
 </head>
 <body>
@@ -114,7 +112,7 @@ a{text-decoration:none}
 <div class="hud">
 <div>
 <div class="player"><b id="time">--:--</b><small id="date"></small></div>
-<div style="display:flex;gap:6px"><button type="button" class="ib" id="pick" aria-label="キャラの画像を変える"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></button><button type="button" class="ib" id="mode" aria-label="画像の見せ方を変える"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg></button></div>
+<div style="display:flex;gap:6px"><button type="button" class="ib" id="pick" aria-label="キャラの画像を変える"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg></button></div>
 </div>
 <div class="login"><h2>ログイン</h2><p><b id="days">1</b> 日連続</p></div>
 </div>
@@ -153,19 +151,17 @@ const get=(k,f)=>{try{const v=localStorage.getItem(k);return v===null?f:JSON.par
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const SIL='<svg viewBox="0 0 200 320" aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c79be0"/><stop offset="1" stop-color="#7d5fb0"/></linearGradient></defs><circle cx="100" cy="70" r="46" fill="url(#g)"/><path d="M28 320c0-110 32-196 72-196s72 86 72 196z" fill="url(#g)"/></svg>';
 let lines=[],idx=0;
-const MODES=["cut","blend","full"],MODE_NAME={cut:"そのまま",blend:"なじませる",full:"背景いっぱい"};
-function applyMode(){const m=get("mode","blend"),src=get("chara",null),bg=$("bgimg"),st=document.querySelector(".stage");
+function applyMode(){const m="full",src=get("chara",null),bg=$("bgimg"),st=document.querySelector(".stage");
   st.dataset.mode=src?m:"cut";bg.hidden=!src||m==="cut";bg.classList.toggle("full",m==="full");if(src)bg.style.backgroundImage=`url("${src}")`;
   st.style.setProperty("--mk",src&&m==="blend"?"radial-gradient(ellipse 60% 62% at 50% 46%,#000 62%,transparent 100%)":"linear-gradient(#000 88%,transparent)")}
 // Bubble: drag to place, saved per image
-function placeBubble(){const p=get("bubblePos",null),b=$("bubble");if(p){b.style.setProperty("--bx",p.x+"%");b.style.setProperty("--by",p.y+"%")}else{b.style.removeProperty("--bx");b.style.removeProperty("--by")}
-  b.classList.toggle("dn",!!p&&p.y>45)}
+function placeBubble(){const p=get("bubblePos",null),b=$("bubble");if(p)b.style.setProperty("--by",p.y+"%");else b.style.removeProperty("--by")}
 {const b=$("bubble");let sx,sy,ox,oy,moved=false,on=false;
  b.addEventListener("pointerdown",e=>{on=true;moved=false;b.setPointerCapture(e.pointerId);const r=b.getBoundingClientRect(),st=document.querySelector(".stage").getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left+r.width/2-st.left;oy=r.top-st.top});
  b.addEventListener("pointermove",e=>{if(!on)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<6)return;moved=true;b.classList.add("drag");
    const st=document.querySelector(".stage").getBoundingClientRect(),x=Math.min(85,Math.max(15,(ox+dx)/st.width*100)),y=Math.min(70,Math.max(8,(oy+dy)/st.height*100));
-   b.style.setProperty("--bx",x+"%");b.style.setProperty("--by",y+"%");b.dataset.x=x;b.dataset.y=y});
- b.addEventListener("pointerup",()=>{on=false;b.classList.remove("drag");if(moved){put("bubblePos",{x:+b.dataset.x,y:+b.dataset.y});placeBubble()}else talk()});}
+   b.style.setProperty("--by",y+"%");b.dataset.y=y});
+ b.addEventListener("pointerup",()=>{on=false;b.classList.remove("drag");if(moved){put("bubblePos",{y:+b.dataset.y});placeBubble()}else talk()});}
 // Today's three: typed here, checks reset each day
 function mstate(){const t=ymd(new Date()),m=get("three",null);return m&&m.day===t?m:{day:t,items:(m?.items||["","",""]).map(x=>({t:x.t||"",d:false}))}}
 function renderThree(){const m=mstate();put("three",m);const n=m.items.filter(x=>x.t&&x.d).length,all=m.items.filter(x=>x.t).length;$("mcount").textContent=all?`${n}/${all}`:"";
@@ -217,7 +213,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#chara")){talk();return}
   const ck=e.target.closest(".ck");if(ck){const m=mstate(),x=m.items[+ck.dataset.i];if(!x.t)return;x.d=!x.d;put("three",m);renderThree();
     if(x.d){const left=m.items.filter(v=>v.t&&!v.d).length;celebrate(left?"+EXP":"ALL CLEAR!");say(left?`よし。あと${left}つ。`:"今日の3つ、全部クリア。よくやったと思う。")}return}
-  if(e.target.closest("#mode")){const m=get("mode","blend"),n=MODES[(MODES.indexOf(m)+1)%3];put("mode",n);applyMode();$("msg").textContent="見せ方："+MODE_NAME[n];setTimeout(()=>$("msg").textContent="",1500);return}
+
   if(e.target.closest("#pick")){$("file").click();return}
   if(e.target.closest("#bok")){$("bonus").hidden=true;celebrate("LOGIN BONUS");buildLines();return}
 });
