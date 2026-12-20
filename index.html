@@ -254,7 +254,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#adjok")){document.querySelector(".stage").classList.remove("adj");$("adjbar").hidden=true;say("……似合ってる？");return}
   if(e.target.closest("#wkbtn")){loadToday(true);return}
   if(e.target.closest("#moodbtn")){openMood();return}
-  const mb=e.target.closest(".moods button");if(mb){const v=+mb.dataset.m;put("mood",{day:ymd(new Date()),v});document.querySelectorAll(".moods button").forEach(b=>b.classList.toggle("on",b===mb));$("moodnote").textContent=NOTES[v];showMood();return}
+  const mb=e.target.closest(".moods button");if(mb){const v=+mb.dataset.m;put("mood",{day:ymd(new Date()),v});document.querySelectorAll(".moods button").forEach(b=>b.classList.toggle("on",b===mb));$("moodnote").textContent=NOTES[v];return}
   if(e.target.closest("#breathbtn")){startBreath();return}
   if(e.target.closest("#breathm [data-close]")){stopBreath();return}
   if(e.target.closest("#moodm [data-close]")||e.target.id==="moodm"){$("moodm").hidden=true;return}
@@ -263,7 +263,7 @@ $("file").addEventListener("change",e=>{upload(e.target.files?.[0]);e.target.val
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();showMood();loadToday(false)}});
 setInterval(tick,15000);
 tick();showChara();applyMode();renderThree();showWeek();showMood();loadToday(false);buildLines();if(get("chara",null))talk();else say("左上の時計を押して、私の絵を入れて。");
-setInterval(()=>{if(!document.hidden&&!document.querySelector(".stage.adj")&&$("breathm").hidden)talk()},20000);
+
 }
 </script>
 </body>
