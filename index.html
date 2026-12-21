@@ -180,14 +180,18 @@ function applyMode(){const m="full",src=get("chara",null),bg=$("bgimg"),st=docum
 // Today's three: names come from today.json (written by Claude from the GTD board); ticks are kept on this iPhone
 const RELAY="https://script.google.com/macros/s/AKfycby68UGRGEIbSCevwhVVWlC4Xjf4MHsTeBtgmtwNmrJfD-5nrGxseeFvGC7R4mgiUv7O/exec";
 let remote={day:"",items:[],weekDone:null};
-function mstate(){const t=ymd(new Date()),m=get("three",null),names=remote.day===t?remote.items.slice(0,3):[];
-  const old=m&&m.day===t?m.items:[];return{day:t,items:[0,1,2].map(i=>{const n=names[i]||"";const o=old.find(x=>x.t===n&&n);return{t:n,d:!!(o&&o.d)}})}}
+function mstate(){const t=ymd(new Date()),m=get("three",null),old=m&&m.day===t?m.items.filter(x=>x.t):[];
+  const rem=remote.day===t?remote.items:[],list=[];
+  rem.forEach(x=>{const o=old.find(y=>(x.id&&y.id===x.id)||y.t===x.name);list.push({t:x.name,id:x.id||"",d:!!(o&&o.d)})});
+  old.filter(y=>y.d&&!list.some(x=>(y.id&&x.id===y.id)||x.t===y.t)).forEach(y=>list.push(y));
+  const items=list.slice(0,3);while(items.length<3)items.push({t:"",id:"",d:false});return{day:t,items}}
 function renderThree(){const m=mstate();put("three",m);const n=m.items.filter(x=>x.t&&x.d).length,all=m.items.filter(x=>x.t).length;$("mcount").textContent=all?`${n}/${all}`:"";
   $("mrows").innerHTML="";m.items.forEach((x,i)=>{const row=document.createElement("div");row.className="mrow"+(x.d?" d":"");
     row.innerHTML=`<button type="button" class="ck" data-i="${i}" aria-label="${x.d?"済み":"未完了"}"${x.t?"":" disabled"}><i>${x.d?"✓":""}</i></button><span class="mt"></span>`;
     row.querySelector(".mt").textContent=x.t;$("mrows").appendChild(row)})}
+async function sendDone(id,on){const res=await fetch(RELAY,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:on?"done":"undo",id})});const j=await res.json();if(!j.ok)throw new Error(j.error||"失敗")}
 async function loadToday(show){try{const res=await fetch(RELAY+"?t="+Date.now());if(!res.ok)throw 0;const j=await res.json();if(j.error)throw 0;
-    remote={day:String(j.day||""),items:Array.isArray(j.items)?j.items.map(String):[],weekDone:Number.isFinite(j.weekDone)&&j.weekStart===weekStart()?j.weekDone:null}}catch{}
+    remote={day:String(j.day||""),items:Array.isArray(j.items)?j.items.map(x=>typeof x==="string"?{id:"",name:x}:{id:String(x.id||""),name:String(x.name||"")}):[],weekDone:Number.isFinite(j.weekDone)&&j.weekStart===weekStart()?j.weekDone:null}}catch{}
   renderThree();showWeek();if(show){const m=mstate(),names=m.items.filter(x=>x.t).map(x=>"・"+x.t);say(`今週のクリアは${$("wk").textContent}個。\n`+(names.length?"今日は "+m.items.filter(x=>x.t).map(x=>x.t).join("、"):"今日のタスクはまだ入ってないよ。"))}}
 function weekStart(){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)}
 
@@ -196,7 +200,7 @@ $("sparks").innerHTML=Array.from({length:14},(_,i)=>`<i class="spark" style="lef
 
 function tick(){const d=new Date();$("time").textContent=d.getHours()+":"+pad(d.getMinutes());$("date").textContent=`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`}
 
-const WORDS=["気持ちは天気みたいなもの。\n今どんな空か、まず眺めてみて。", "不安は、大事なことを守ろうとする合図。\n敵じゃないよ。", "その感情に名前をつけてみて。\n名前がつくと、少し扱いやすくなる。", "考えは事実じゃなくて、ひとつの見方。\nほかの見方もあるかも。", "「絶対うまくいかない」って、本当に絶対？\n確率で言うと何割？", "最悪の場合を想像したら、\nそのとき自分がどう対処するかも考えてみて。", "感情は波。\n高くなっても、いつか必ず引いていく。", "避けたくなったときこそ、\n小さく一歩だけ近づいてみよう。", "完璧じゃなくていい。\nまず手をつけるのが一番難しいから。", "今、体のどこに力が入ってる？\n肩を一回下ろしてみて。", "ゆっくり息を吐こう。\n吸うより、吐くほうを長めに。", "今ここに意識を戻そう。\n足の裏の感覚、わかる？", "嫌な気持ちを消そうとしなくていい。\n押し込めると、かえって大きくなるから。", "自分を責める声が聞こえたら、\n友だちならどう声をかけるか考えてみて。", "失敗は、やり方を変えるための情報。\nあなたの価値とは別のもの。", "「やる気が出たらやる」じゃなくて、\n「やるとやる気が出る」こともある。", "相手がどう思ったかは、\n聞いてみるまでわからないよ。", "人は思ってるほど、\nあなたの小さなミスを見ていないよ。", "緊張してるのは、\nちゃんと向き合ってる証拠。", "気になることを、紙に一行書き出してみて。\n頭の外に出すと軽くなる。", "今できることと、\n今はできないことを分けてみよう。", "5分だけやってみて。\n続けるかどうかは、そのあと決めればいい。", "昨日の自分と比べてみて。\n他の人と比べるより、ずっと正確だよ。", "疲れてると、考えはいつもより暗くなりがち。\n一度休んでから考え直そう。", "感情に気づけた時点で、\nもう一歩進んでる。", "「〜すべき」を\n「〜できたらいい」に言いかえてみて。", "不安と一緒にでも、行動はできる。\n消えるのを待たなくていいよ。", "うまくいったことも数えてみて。\n小さなことでいいから。", "今日できたことを一つ思い出して。\nそれはちゃんと積み上がってる。", "焦ったら、まず一つだけ選ぼう。\n全部を一度にやる必要はないから。"];
+const WORDS=["気持ちは天気みたいなもの。\n今どんな空か、まず眺めてみて。", "不安は、大事なことを守ろうとする合図。\n敵じゃないよ。", "その感情に名前をつけてみて。\n名前がつくと、少し扱いやすくなる。", "考えは事実じゃなくて、ひとつの見方。\nほかの見方もあるかも。", "「絶対うまくいかない」って、本当に絶対？\n確率で言うと何割？", "最悪の場合を想像したら、\nそのとき自分がどう対処するかも考えてみて。", "感情は波。\n高くなっても、いつか必ず引いていく。", "避けたくなったときこそ、\n小さく一歩だけ近づいてみよう。", "完璧じゃなくていい。\nまず手をつけるのが一番難しいから。", "今、体のどこに力が入ってる？\n肩を一回下ろしてみて。", "ゆっくり息を吐こう。\n吸うより、吐くほうを長めに。", "今ここに意識を戻そう。\n足の裏の感覚、わかる？", "嫌な気持ちを消そうとしなくていい。\n押し込めると、かえって大きくなるから。", "自分を責める声が聞こえたら、\n友だちならどう声をかけるか考えてみて。", "失敗は、やり方を変えるための情報。\nあなたの価値とは別のもの。", "「やる気が出たらやる」じゃなくて、\n「やるとやる気が出る」こともある。", "相手がどう思ったかは、\n聞いてみるまでわからないよ。", "人は思ってるほど、\nあなたの小さなミスを見ていないよ。", "緊張してるのは、\nちゃんと向き合ってる証拠。", "気になることを、紙に一行書き出してみて。\n頭の外に出すと軽くなる。", "今できることと、\n今はできないことを分けてみよう。", "5分だけやってみて。\n続けるかどうかは、そのあと決めればいい。", "昨日の自分と比べてみて。\n他の人と比べるより、ずっと正確だよ。", "疲れてると、考えはいつもより暗くなりがち。\n一度休んでから考え直そう。", "感情に気づけた時点で、\nもう一歩進んでる。", "「〜すべき」を\n「〜できたらいい」に言いかえてみて。", "不安と一緒にでも、行動はできる。\n消えるのを待たなくていいよ。", "うまくいったことも数えてみて。\n小さなことでいいから。", "今日できたことを一つ思い出して。\nそれはちゃんと積み上がってる。", "焦ったら、まず一つだけ選ぼう。\n全部を一度にやる必要はないから。", "考えに気づいたら、\nそっと今に戻ればいい。", "手の動きを感じてみて。\n気づくたびに、心は戻ってくる。", "怒りが出たら、「怒り」と気づくだけ。\n追い払わなくていい。", "うまく瞑想しようとしなくていい。\n気づいた回数が、そのまま練習。", "今、聞こえている音を\n3つ数えてみて。", "評価せずに、ただ見てみる。\nそれだけで少し距離ができる。", "どんな気持ちも、ずっとは続かない。\n移り変わるのが自然なこと。", "痛みは一本目の矢。\n嘆きで二本目を自分に刺さないで。", "弦は張りすぎず、緩めすぎず。\n心もちょうどいいところで。", "心がすべてに先立つ。\n澄んだ心には、安らぎがついてくる。\n— ブッダの言葉（意訳）", "恨みは恨みでは消えない。\n手放したときに、静まっていく。\n— ブッダの言葉（意訳）", "千人に勝つより、\n自分ひとりに勝つほうが尊い。\n— ブッダの言葉（意訳）", "過去を追わず、未来を願わず。\nいま、この瞬間をよく見よう。\n— ブッダの言葉（意訳）", "満ち足りることを知るのが、\nいちばんの財産。\n— ブッダの言葉（意訳）", "一滴ずつでも、水がめは満ちる。\n小さな積み重ねで、人は変わる。\n— ブッダの言葉（意訳）"];
 function buildLines(){lines=WORDS}
 function say(t){const b=$("bubble");b.textContent=t;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
 let deck=[];function talk(){if(!deck.length){deck=lines.map((_,i)=>i);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}if(deck.length>1&&deck[deck.length-1]===idx)deck.unshift(deck.pop())}idx=deck.pop();say(lines[idx]);const c=$("chara");c.classList.remove("hop");void c.offsetWidth;c.classList.add("hop")}
@@ -249,7 +253,9 @@ function startBreath(){$("breathm").hidden=false;const o=$("orb"),t=$("btxt"),IN
 document.addEventListener("click",e=>{
   if(e.target.closest("#chara,#bubble")){talk();return}
   const ck=e.target.closest(".ck");if(ck){const m=mstate(),x=m.items[+ck.dataset.i];if(!x.t)return;x.d=!x.d;put("three",m);renderThree();recordClears(m);
-    if(x.d){const left=m.items.filter(v=>v.t&&!v.d).length;celebrate(left?"+EXP":"ALL CLEAR!");say(left?`よし。あと${left}つ。`:"今日の3つ、全部クリア。よくやったと思う。")}return}
+    if(x.d){const left=m.items.filter(v=>v.t&&!v.d).length;celebrate(left?"+EXP":"ALL CLEAR!");say(left?`よし。あと${left}つ。`:"今日の3つ、全部クリア。よくやったと思う。")}
+    if(x.id)sendDone(x.id,x.d).then(()=>loadToday(false)).catch(()=>{x.d=!x.d;put("three",m);renderThree();say("GTDボードに届かなかった。\nもう一度押してみて。")});
+    return}
 
   if(e.target.closest("#pick")){$("file").click();return}
   if(e.target.closest("#adjok")){document.querySelector(".stage").classList.remove("adj");$("adjbar").hidden=true;say("……似合ってる？");return}
